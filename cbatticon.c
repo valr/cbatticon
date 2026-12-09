@@ -81,21 +81,13 @@ struct configuration {
 #endif
     gboolean list_icon_types;
     gboolean list_power_supplies;
-} configuration = {
-    FALSE,
-    FALSE,
-    DEFAULT_UPDATE_INTERVAL,
-    UNKNOWN_ICON,
-    DEFAULT_LOW_LEVEL,
-    DEFAULT_CRITICAL_LEVEL,
-    NULL,
-    NULL,
-#ifdef WITH_NOTIFY
-    FALSE,
-#endif
-    FALSE,
-    FALSE
-};
+}
+configuration = {
+    .update_interval = DEFAULT_UPDATE_INTERVAL,
+    .icon_type = UNKNOWN_ICON,
+    .low_level = DEFAULT_LOW_LEVEL,
+    .critical_level = DEFAULT_CRITICAL_LEVEL,
+}; /* every field not listed is set to 0 / FALSE / NULL */
 
 struct icon {
     GtkStatusIcon *gtk_icon;
@@ -103,7 +95,7 @@ struct icon {
     gint size;
 };
 
-static gint get_options (int argc, char **argv);
+static gint get_options (int *argc, char ***argv);
 static gboolean changed_power_supplies (void);
 static void get_power_supplies (void);
 
@@ -129,7 +121,7 @@ static void set_tray_icon (struct icon *tray_icon, const gchar *name);
 static gboolean resize_tray_icon (GtkStatusIcon *gtk_icon, gint size, struct icon *tray_icon);
 static gboolean update_tray_icon (struct icon *tray_icon);
 static void update_tray_icon_status (struct icon *tray_icon);
-static void on_tray_icon_click (struct icon *tray_icon, gpointer user_data);
+static void on_tray_icon_click (GtkStatusIcon *gtk_icon, gpointer user_data);
 
 #ifdef WITH_NOTIFY
 static void notify_message (NotifyNotification **notification, gchar *summary, gchar *body, gint timeout, NotifyUrgency urgency);
@@ -161,7 +153,7 @@ static GTimer  *estimation_timer              = NULL;
  * command line options function
  */
 
-static gint get_options (int argc, char **argv)
+static gint get_options (int *argc, char ***argv)
 {
     GError *error = NULL;
 
@@ -188,9 +180,10 @@ static gint get_options (int argc, char **argv)
     option_context = g_option_context_new (_("[BATTERY ID]"));
     g_option_context_add_main_entries (option_context, option_entries, CBATTICON_STRING);
 
-    if (g_option_context_parse (option_context, &argc, &argv, &error) == FALSE) {
+    if (g_option_context_parse (option_context, argc, argv, &error) == FALSE) {
         g_printerr (_("Cannot parse command line arguments: %s\n"), error->message);
         g_error_free (error); error = NULL;
+        g_option_context_free (option_context);
 
         return -1;
     }
@@ -217,7 +210,7 @@ static gint get_options (int argc, char **argv)
 
     /* option : list available icon types */
 
-    gtk_init (&argc, &argv); /* gtk is required as from this point */
+    gtk_init (argc, argv); /* gtk is required as from this point */
 
     #define HAS_STANDARD_ICON_TYPE     gtk_icon_theme_has_icon (gtk_icon_theme_get_default (), "battery-full")
     #define HAS_NOTIFICATION_ICON_TYPE gtk_icon_theme_has_icon (gtk_icon_theme_get_default (), "notification-battery-100")
@@ -758,6 +751,10 @@ static void set_tray_icon (struct icon *tray_icon, const gchar *name)
                                                GTK_ICON_LOOKUP_USE_BUILTIN,
                                                NULL);
     gtk_status_icon_set_from_pixbuf (tray_icon->gtk_icon, pix);
+
+    if (pix != NULL) {
+        g_object_unref (pix);
+    }
 }
 
 static gboolean resize_tray_icon (GtkStatusIcon *gtk_icon, gint size, struct icon *tray_icon)
@@ -1008,7 +1005,7 @@ static void update_tray_icon_status (struct icon *tray_icon)
     }
 }
 
-static void on_tray_icon_click (struct icon *tray_icon, gpointer user_data)
+static void on_tray_icon_click (GtkStatusIcon *gtk_icon, gpointer user_data)
 {
     GError *error = NULL;
 
@@ -1173,7 +1170,8 @@ static gchar* get_icon_name (gint state, gint percentage)
         }
     } else {
         if (configuration.icon_type == BATTERY_ICON_NOTIFICATION) {
-                 if (percentage <= 20)  g_strlcat (icon_name, "-020", STR_LTH);
+                 if (percentage <= configuration.low_level)
+                                        g_strlcat (icon_name, "-020", STR_LTH);
             else if (percentage <= 40)  g_strlcat (icon_name, "-040", STR_LTH);
             else if (percentage <= 60)  g_strlcat (icon_name, "-060", STR_LTH);
             else if (percentage <= 80)  g_strlcat (icon_name, "-080", STR_LTH);
@@ -1182,10 +1180,9 @@ static gchar* get_icon_name (gint state, gint percentage)
                  if (state == CHARGING) g_strlcat (icon_name, "-plugged", STR_LTH);
             else if (state == CHARGED)  g_strlcat (icon_name, "-plugged", STR_LTH);
         } else {
-                 if (percentage <= configuration.critical_level)
+                 if (percentage <= configuration.low_level)
                                         g_strlcat (icon_name, "-caution", STR_LTH);
-            else if (percentage <= configuration.low_level)
-                                        g_strlcat (icon_name, "-low", STR_LTH);
+            else if (percentage <= 40)  g_strlcat (icon_name, "-low", STR_LTH);
             else if (percentage <= 80)  g_strlcat (icon_name, "-good", STR_LTH);
             else                        g_strlcat (icon_name, "-full", STR_LTH);
 
@@ -1214,7 +1211,7 @@ int main (int argc, char **argv)
     bind_textdomain_codeset (CBATTICON_STRING, "UTF-8");
     textdomain (CBATTICON_STRING);
 
-    ret = get_options (argc, argv);
+    ret = get_options (&argc, &argv);
     if (ret <= 0) {
         return ret;
     }
