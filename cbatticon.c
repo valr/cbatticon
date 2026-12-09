@@ -750,6 +750,10 @@ static void set_tray_icon (struct icon *tray_icon, const gchar *name)
                                                GTK_ICON_LOOKUP_USE_BUILTIN,
                                                NULL);
     gtk_status_icon_set_from_pixbuf (tray_icon->gtk_icon, pix);
+
+    if (pix != NULL) {
+        g_object_unref (pix);
+    }
 }
 
 static gboolean resize_tray_icon (GtkStatusIcon *gtk_icon, gint size, struct icon *tray_icon)
