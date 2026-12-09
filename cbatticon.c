@@ -183,6 +183,7 @@ static gint get_options (int *argc, char ***argv)
     if (g_option_context_parse (option_context, argc, argv, &error) == FALSE) {
         g_printerr (_("Cannot parse command line arguments: %s\n"), error->message);
         g_error_free (error); error = NULL;
+        g_option_context_free (option_context);
 
         return -1;
     }
