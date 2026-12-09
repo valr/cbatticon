@@ -121,7 +121,7 @@ static void set_tray_icon (struct icon *tray_icon, const gchar *name);
 static gboolean resize_tray_icon (GtkStatusIcon *gtk_icon, gint size, struct icon *tray_icon);
 static gboolean update_tray_icon (struct icon *tray_icon);
 static void update_tray_icon_status (struct icon *tray_icon);
-static void on_tray_icon_click (struct icon *tray_icon, gpointer user_data);
+static void on_tray_icon_click (GtkStatusIcon *gtk_icon, gpointer user_data);
 
 #ifdef WITH_NOTIFY
 static void notify_message (NotifyNotification **notification, gchar *summary, gchar *body, gint timeout, NotifyUrgency urgency);
@@ -1004,7 +1004,7 @@ static void update_tray_icon_status (struct icon *tray_icon)
     }
 }
 
-static void on_tray_icon_click (struct icon *tray_icon, gpointer user_data)
+static void on_tray_icon_click (GtkStatusIcon *gtk_icon, gpointer user_data)
 {
     GError *error = NULL;
 
