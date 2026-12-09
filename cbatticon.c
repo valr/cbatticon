@@ -81,21 +81,13 @@ struct configuration {
 #endif
     gboolean list_icon_types;
     gboolean list_power_supplies;
-} configuration = {
-    FALSE,
-    FALSE,
-    DEFAULT_UPDATE_INTERVAL,
-    UNKNOWN_ICON,
-    DEFAULT_LOW_LEVEL,
-    DEFAULT_CRITICAL_LEVEL,
-    NULL,
-    NULL,
-#ifdef WITH_NOTIFY
-    FALSE,
-#endif
-    FALSE,
-    FALSE
-};
+}
+configuration = {
+    .update_interval = DEFAULT_UPDATE_INTERVAL,
+    .icon_type = UNKNOWN_ICON,
+    .low_level = DEFAULT_LOW_LEVEL,
+    .critical_level = DEFAULT_CRITICAL_LEVEL,
+}; /* every field not listed is set to 0 / FALSE / NULL */
 
 struct icon {
     GtkStatusIcon *gtk_icon;
