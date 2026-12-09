@@ -95,7 +95,7 @@ struct icon {
     gint size;
 };
 
-static gint get_options (int argc, char **argv);
+static gint get_options (int *argc, char ***argv);
 static gboolean changed_power_supplies (void);
 static void get_power_supplies (void);
 
@@ -153,7 +153,7 @@ static GTimer  *estimation_timer              = NULL;
  * command line options function
  */
 
-static gint get_options (int argc, char **argv)
+static gint get_options (int *argc, char ***argv)
 {
     GError *error = NULL;
 
@@ -180,7 +180,7 @@ static gint get_options (int argc, char **argv)
     option_context = g_option_context_new (_("[BATTERY ID]"));
     g_option_context_add_main_entries (option_context, option_entries, CBATTICON_STRING);
 
-    if (g_option_context_parse (option_context, &argc, &argv, &error) == FALSE) {
+    if (g_option_context_parse (option_context, argc, argv, &error) == FALSE) {
         g_printerr (_("Cannot parse command line arguments: %s\n"), error->message);
         g_error_free (error); error = NULL;
 
@@ -209,7 +209,7 @@ static gint get_options (int argc, char **argv)
 
     /* option : list available icon types */
 
-    gtk_init (&argc, &argv); /* gtk is required as from this point */
+    gtk_init (argc, argv); /* gtk is required as from this point */
 
     #define HAS_STANDARD_ICON_TYPE     gtk_icon_theme_has_icon (gtk_icon_theme_get_default (), "battery-full")
     #define HAS_NOTIFICATION_ICON_TYPE gtk_icon_theme_has_icon (gtk_icon_theme_get_default (), "notification-battery-100")
@@ -1210,7 +1210,7 @@ int main (int argc, char **argv)
     bind_textdomain_codeset (CBATTICON_STRING, "UTF-8");
     textdomain (CBATTICON_STRING);
 
-    ret = get_options (argc, argv);
+    ret = get_options (&argc, &argv);
     if (ret <= 0) {
         return ret;
     }
