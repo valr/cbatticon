@@ -1169,7 +1169,8 @@ static gchar* get_icon_name (gint state, gint percentage)
         }
     } else {
         if (configuration.icon_type == BATTERY_ICON_NOTIFICATION) {
-                 if (percentage <= 20)  g_strlcat (icon_name, "-020", STR_LTH);
+                 if (percentage <= configuration.low_level)
+                                        g_strlcat (icon_name, "-020", STR_LTH);
             else if (percentage <= 40)  g_strlcat (icon_name, "-040", STR_LTH);
             else if (percentage <= 60)  g_strlcat (icon_name, "-060", STR_LTH);
             else if (percentage <= 80)  g_strlcat (icon_name, "-080", STR_LTH);
@@ -1178,10 +1179,9 @@ static gchar* get_icon_name (gint state, gint percentage)
                  if (state == CHARGING) g_strlcat (icon_name, "-plugged", STR_LTH);
             else if (state == CHARGED)  g_strlcat (icon_name, "-plugged", STR_LTH);
         } else {
-                 if (percentage <= configuration.critical_level)
+                 if (percentage <= configuration.low_level)
                                         g_strlcat (icon_name, "-caution", STR_LTH);
-            else if (percentage <= configuration.low_level)
-                                        g_strlcat (icon_name, "-low", STR_LTH);
+            else if (percentage <= 40)  g_strlcat (icon_name, "-low", STR_LTH);
             else if (percentage <= 80)  g_strlcat (icon_name, "-good", STR_LTH);
             else                        g_strlcat (icon_name, "-full", STR_LTH);
 
